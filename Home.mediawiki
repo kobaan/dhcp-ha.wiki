@@ -1,0 +1,45 @@
+To create a failover node for DHCP add this config to isc-dhcp-server config:
+
+<pre>
+#DHCP HA Config Primary to be installed on Karotte Node
+failover peer "DHCP-HA-Cluster1" {
+        primary;
+        address 10.1.1.155;
+        port 519;
+        peer address 10.1.1.191;
+        peer port 520;
+        max-response-delay 60;
+        max-unacked-updates 10;
+        mclt 3600;
+        split 128;
+        load balance max seconds 3;
+}
+
+#DHCP HA Config Secondary to be installed on Foreman Node
+#    failover peer "DHCP-HA-Cluster1" {
+#        secondary;
+#        address 10.1.1.191;
+#        port 520;
+#        peer address 10.1.1.155;
+#        peer port 519;
+#        max-response-delay 60;
+#        max-unacked-updates 10;
+#        load balance max seconds 3;
+#    }
+
+
+omapi-port 7911;
+omapi-key omapi_key;
+
+key omapi_key {
+     algorithm hmac-md5;
+     secret 935ab567fae3aec690828fcd03e5a7ff;
+}
+
+Allow booting;
+Allow bootp;
+</pre>
+
+The pool statements then need to have this configured:
+<pre>failover peer "DHCP-HA-Cluster1";</pre>
+
